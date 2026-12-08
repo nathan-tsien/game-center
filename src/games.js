@@ -258,6 +258,7 @@ var FL=(function(){
 })();
 __FLY__
 __RABBIT__
+__SHARK__
 __CHINA__
 /* ======================= REGISTRY =======================
  添加新游戏 = 在这里 push 一项:
@@ -269,12 +270,14 @@ var ICON={
  dice:'<svg viewBox="0 0 100 100"><g transform="rotate(-14 34 62)"><rect x="8" y="36" width="50" height="50" rx="12" fill="#fff"/><g fill="#3a2a5c"><circle cx="21" cy="49" r="5"/><circle cx="45" cy="49" r="5"/><circle cx="33" cy="61" r="5" fill="#e03a3a"/><circle cx="21" cy="73" r="5"/><circle cx="45" cy="73" r="5"/></g></g><g transform="rotate(14 68 40)"><rect x="46" y="12" width="46" height="46" rx="11" fill="#fff"/><g fill="#3a2a5c"><circle cx="60" cy="26" r="5"/><circle cx="78" cy="44" r="5"/><circle cx="69" cy="35" r="5"/></g></g></svg>',
  flight:'<svg viewBox="0 0 100 100"><path d="M10 82a12 12 0 0 1 2-24 16 16 0 0 1 30-3 14 14 0 0 1 26 8 10 10 0 0 1 2 19z" fill="#fff" opacity=".9"/><g transform="translate(54 40) rotate(40)"><path d="M0-34C5-34 7-26 7-16L34 6V14L7 4 7 22 17 30V36L0 32-17 36V30L-7 22-7 4-34 14V6L-7-16C-7-26-5-34 0-34Z" fill="#ff4d4d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-18" r="4" fill="#9be3ff"/></g></svg>',
  china:'<svg viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="76" rx="14" fill="#fff"/><rect x="18" y="20" width="64" height="60" rx="8" fill="#ffe8a8"/><path d="M28 56 50 38 72 56V76H28Z" fill="#e8302a" stroke="#8f130f" stroke-width="3" stroke-linejoin="round"/><path d="M20 58 50 30 80 58" fill="none" stroke="#6d1a10" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="43" y="60" width="14" height="16" rx="2" fill="#8f130f"/><circle cx="76" cy="24" r="12" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text x="76" y="29" font-size="14" font-weight="900" text-anchor="middle" fill="#b87a00">¥</text></svg>',
+ shark:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="38" ry="32" fill="#5ed0f5" stroke="#fff" stroke-width="3"/><ellipse cx="50" cy="70" rx="22" ry="14" fill="#fff8e8"/><path d="M42 22 50 6 60 24" fill="#3aa8d8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 58 4 70 18 68" fill="#3aa8d8" stroke="#fff" stroke-width="2"/><circle cx="38" cy="50" r="10" fill="#fff"/><circle cx="62" cy="50" r="10" fill="#fff"/><circle cx="40" cy="52" r="5" fill="#c47a28"/><circle cx="64" cy="52" r="5" fill="#c47a28"/><circle cx="40" cy="52" r="2.4" fill="#222"/><circle cx="64" cy="52" r="2.4" fill="#222"/><path d="M32 66 Q50 86 68 66 Q50 78 32 66Z" fill="#ff8aa8"/><rect x="38" y="66" width="6" height="10" rx="2" fill="#fff"/><rect x="46" y="68" width="6" height="10" rx="2" fill="#fff"/><rect x="54" y="66" width="6" height="10" rx="2" fill="#fff"/></svg>',
  score:'<svg viewBox="0 0 100 100"><rect x="14" y="16" width="72" height="66" rx="12" fill="#fff"/><rect x="22" y="26" width="56" height="10" rx="4" fill="#b8e0ff"/><rect x="22" y="44" width="40" height="8" rx="4" fill="#ffd9a0"/><rect x="22" y="60" width="48" height="8" rx="4" fill="#ffc4de"/><path d="M76 62l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd23f" stroke="#ffb703" stroke-width="2"/></svg>'
 };
 GC.games.push(
  {id:'fly',name:'飞行棋',color:'#ff5d73',desc:'起飞叠吃冲终点',icon:ICON.flight,mount:FLY.mount,unmount:FLY.unmount,api:FLY.api},
  {id:'rabbit',name:'兔子棋',color:'#ff9f1c',desc:'爬山拔萝卜',icon:ICON.cards,mount:RB.mount,unmount:RB.unmount,api:RB.api},
  {id:'china',name:'大富翁·中国之旅',color:'#9b7bff',desc:'买地盖房环游中国',icon:ICON.china,mount:CT.mount,unmount:CT.unmount,api:CT.api},
+ {id:'shark',name:'鲨鱼牙齿',color:'#3ec4f5',desc:'别碰到痛牙',icon:ICON.shark,mount:SHK.mount,unmount:SHK.unmount,api:SHK.api},
  {id:'dice',name:'骰子',color:'#34c3ff',desc:'1–3颗骰子',icon:ICON.dice,mount:dice.mount,unmount:dice.unmount,api:dice.api},
  {id:'cards',name:'抽牌助手',color:'#ffa94d',desc:'只抽牌不走棋',icon:ICON.cards,mount:cards.mount,unmount:cards.unmount,api:cards.api},
  {id:'flight',name:'飞行棋骰子',color:'#ff8a9a',desc:'只掷骰助手',icon:ICON.flight,mount:FL.mount,unmount:FL.unmount,api:FL.api},
