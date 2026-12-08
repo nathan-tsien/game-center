@@ -2066,7 +2066,7 @@ html.gq-std .fltok.go,html.gq-std .fltok.go .flglow,html.gq-std .fltok.takeoff-l
 .gq-eco .sk-lid{animation:none}
 
 /* mouth + teeth overlay — sits on the painted open mouth */
-.sk-mouth{position:absolute;left:34.4%;top:51.6%;width:41.1%;height:30%;z-index:4;
+.sk-mouth{position:absolute;left:33.3%;top:53.1%;width:33.3%;height:24.4%;z-index:4;
  overflow:visible;pointer-events:none}
 .sk-wrap.biting .sk-mouth{transform-origin:50% 30%;animation:skjaw .5s cubic-bezier(.2,.1,.3,1.2) both}
 @keyframes skjaw{
@@ -2074,7 +2074,7 @@ html.gq-std .fltok.go,html.gq-std .fltok.go .flglow,html.gq-std .fltok.takeoff-l
  32%{transform:scaleY(.62)}
  100%{transform:scaleY(.94)}
 }
-.sk-tooth{position:absolute;width:18.5%;height:46%;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;z-index:2;
+.sk-tooth{position:absolute;width:12.2%;height:46%;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;z-index:2;
  transform:translate(-50%,-50%) rotate(var(--r,0deg));transform-origin:50% 50%;
  filter:drop-shadow(0 3px 0 rgba(150,100,50,.28));
  transition:transform .22s cubic-bezier(.2,.75,.2,1),filter .12s,opacity .22s;
@@ -2083,7 +2083,7 @@ html.gq-std .fltok.go,html.gq-std .fltok.go .flglow,html.gq-std .fltok.takeoff-l
 .sk-tooth.l .sk-tsvg{transform:rotate(180deg)}
 .sk-tooth::before{content:'';position:absolute;left:10%;right:10%;top:18%;bottom:18%;border-radius:50%;
  background:radial-gradient(circle,#fff 0%,#ffe14a 42%,transparent 72%);opacity:0;pointer-events:none;z-index:-1}
-.sk-tooth::after{content:'';position:absolute;inset:-20% -16%;border-radius:40%}
+.sk-tooth::after{content:'';position:absolute;inset:-6% -4%;border-radius:40%}
 @media (hover:hover){
  .sk-tooth:hover:not(.down):not(:disabled)::before{opacity:.95}
  .sk-tooth:hover:not(.down):not(:disabled){filter:drop-shadow(0 0 8px #ffe14a) drop-shadow(0 0 14px #ffd23f)}
@@ -6091,13 +6091,14 @@ var SHK=(function(){
 'use strict';
 var E=window.SHKE,Store=GC.Store,Sound=GC.Sound,UI=GC.UI,Select=GC.Select;
 var TKN=E.TKN,TKC=E.TKC;
-/* tooth centers inside .sk-mouth (%). 7 upper + 6 lower. Trick tooth is never marked. */
+/* tooth centers inside .sk-mouth (%). 7 upper + 6 lower. Trick tooth is never marked.
+   Box is the gum line of the snout (see .sk-mouth). Roots tuck into the lips. */
 var TEETH=[
- {x:9,y:26,r:-18,row:'u'},{x:22,y:16,r:-11,row:'u'},{x:36,y:10,r:-5,row:'u'},
+ {x:13,y:20,r:-7,row:'u'},{x:26,y:14,r:-4,row:'u'},{x:39,y:10,r:-2,row:'u'},
  {x:50,y:8,r:0,row:'u'},
- {x:64,y:10,r:5,row:'u'},{x:78,y:16,r:11,row:'u'},{x:91,y:26,r:18,row:'u'},
- {x:14,y:76,r:14,row:'l'},{x:29,y:86,r:7,row:'l'},{x:43,y:92,r:2,row:'l'},
- {x:57,y:92,r:-2,row:'l'},{x:71,y:86,r:-7,row:'l'},{x:86,y:76,r:-14,row:'l'}
+ {x:61,y:10,r:2,row:'u'},{x:74,y:14,r:4,row:'u'},{x:87,y:20,r:7,row:'u'},
+ {x:16,y:82,r:6,row:'l'},{x:31,y:88,r:3,row:'l'},{x:45,y:92,r:1,row:'l'},
+ {x:58,y:92,r:-1,row:'l'},{x:72,y:88,r:-3,row:'l'},{x:85,y:82,r:-6,row:'l'}
 ];
 var root,S,busy=false,selv=null,timers=[],ro=null,homeFn=null,fxLayer=null;
 function $q(s){return root.querySelector(s)}
@@ -6153,85 +6154,84 @@ function toothSVG(){
   '</svg>';
 }
 function spotsSVG(){
- /* light cookie spots on the forehead, cheeks and back — kept off the mouth */
+ /* cookie spots on forehead, cheeks and back — kept off the eyes and the open snout */
  var pts=[
-  [360,158,12],[400,172,8],[330,176,7],[450,168,9],[500,190,8],
-  [230,240,8],[540,228,9],[200,300,10],[575,300,9],[175,360,7],
-  [600,350,8],[250,200,6],[490,150,6],[210,340,6],[560,340,6],
-  [300,150,5],[430,148,6],[380,190,5],[185,280,5],[590,270,6],
-  [160,320,5],[620,320,5],[270,188,5],[520,175,5]
+  [360,148,10],[324,162,6],[412,158,7],[468,176,6],[250,186,5],
+  [186,270,8],[548,258,7],[164,348,7],[578,338,7],[148,410,5],
+  [598,400,6],[206,214,5],[520,198,5],[196,470,5],[534,472,5],
+  [340,126,5],[430,130,5],[600,286,5]
  ];
  return pts.map(function(p){
   return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="#f7fdff" opacity=".94"/>';
  }).join('');
 }
 function eyeSVG(cx,cy,shift,lid){
- var ix=cx+shift,iy=cy+5;
+ var ix=cx+shift,iy=cy+3;
  return '<g class="sk-eye">'+
-  '<ellipse cx="'+(cx+6)+'" cy="'+(cy+16)+'" rx="72" ry="76" fill="#0b3e62" opacity=".22"/>'+
-  '<ellipse cx="'+cx+'" cy="'+cy+'" rx="66" ry="70" fill="url(#skvEye)" stroke="#1a3048" stroke-width="5.5"/>'+
-  '<ellipse cx="'+ix+'" cy="'+iy+'" rx="36" ry="38" fill="url(#skvIris)"/>'+
-  '<circle cx="'+ix+'" cy="'+(iy+4)+'" r="16" fill="#140e0a"/>'+
-  '<ellipse cx="'+(ix-16)+'" cy="'+(iy-18)+'" rx="12" ry="14" fill="#fff"/>'+
-  '<circle cx="'+(ix+12)+'" cy="'+(iy+16)+'" r="4.2" fill="#fff" opacity=".92"/>'+
-  '<path d="M'+(cx-48)+' '+(cy-18)+' Q'+cx+' '+(cy-40)+' '+(cx+50)+' '+(cy-16)+'" fill="none" stroke="#fff" stroke-width="6" opacity=".62" stroke-linecap="round"/>'+
-  (lid?'<ellipse class="sk-lid" cx="'+cx+'" cy="'+cy+'" rx="68" ry="72" fill="#3aa8dc"/>':'')+
+  '<ellipse cx="'+(cx+3)+'" cy="'+(cy+8)+'" rx="50" ry="54" fill="#0b3e62" opacity=".16"/>'+
+  '<ellipse cx="'+cx+'" cy="'+cy+'" rx="44" ry="48" fill="url(#skvEye)" stroke="#1a3048" stroke-width="4.5"/>'+
+  '<ellipse cx="'+ix+'" cy="'+iy+'" rx="24" ry="26" fill="url(#skvIris)"/>'+
+  '<circle cx="'+ix+'" cy="'+(iy+2)+'" r="11" fill="#140e0a"/>'+
+  '<ellipse cx="'+(ix-10)+'" cy="'+(iy-12)+'" rx="7.5" ry="9" fill="#fff"/>'+
+  '<circle cx="'+(ix+8)+'" cy="'+(iy+11)+'" r="3" fill="#fff" opacity=".9"/>'+
+  '<path d="M'+(cx-28)+' '+(cy-14)+' Q'+cx+' '+(cy-30)+' '+(cx+30)+' '+(cy-12)+'" fill="none" stroke="#fff" stroke-width="3.5" opacity=".7" stroke-linecap="round"/>'+
+  (lid?'<ellipse class="sk-lid" cx="'+cx+'" cy="'+cy+'" rx="46" ry="50" fill="#4eb6e4"/>':'')+
   '</g>';
 }
 function sharkSVG(){
- /* Original candy-toy shark. Mouth cavity lines up with .sk-mouth
-    (34.4% / 51.6% / 41.1% / 30.0% of viewBox 720×640). */
+  /* Snout is one piece: blue lips share the body fill (userSpaceOnUse), pink is only the recess.
+    Teeth overlay (.sk-mouth) is 33.3% / 53.1% / 33.3% / 24.4% of viewBox 720×640. */
  return '<svg class="sk-body" viewBox="0 0 720 640" aria-hidden="true">'+
   '<defs>'+
-  '<radialGradient id="skvBody" cx="38%" cy="28%" r="76%"><stop offset="0%" stop-color="#f4fdff"/><stop offset="12%" stop-color="#b9f0ff"/><stop offset="34%" stop-color="#5ec8f2"/><stop offset="62%" stop-color="#2f96d4"/><stop offset="100%" stop-color="#14598f"/></radialGradient>'+
-  '<radialGradient id="skvFin" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#d8f6ff"/><stop offset="40%" stop-color="#4eb4e6"/><stop offset="100%" stop-color="#17608f"/></radialGradient>'+
+  '<radialGradient id="skvBody" gradientUnits="userSpaceOnUse" cx="280" cy="200" r="340"><stop offset="0%" stop-color="#f4fdff"/><stop offset="14%" stop-color="#b9f0ff"/><stop offset="38%" stop-color="#5ec8f2"/><stop offset="68%" stop-color="#2f96d4"/><stop offset="100%" stop-color="#14598f"/></radialGradient>'+
+  '<radialGradient id="skvFin" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#d8f6ff"/><stop offset="42%" stop-color="#4eb4e6"/><stop offset="100%" stop-color="#17608f"/></radialGradient>'+
   '<linearGradient id="skvBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#ffe4c2"/></linearGradient>'+
   '<radialGradient id="skvEye" cx="36%" cy="30%" r="72%"><stop offset="0%" stop-color="#fff"/><stop offset="62%" stop-color="#f3f9ff"/><stop offset="100%" stop-color="#c5dced"/></radialGradient>'+
   '<radialGradient id="skvIris" cx="38%" cy="32%" r="72%"><stop offset="0%" stop-color="#fff1c2"/><stop offset="38%" stop-color="#e39a3c"/><stop offset="100%" stop-color="#5c3010"/></radialGradient>'+
-  '<radialGradient id="skvCav" cx="50%" cy="38%" r="74%"><stop offset="0%" stop-color="#ffd6e2"/><stop offset="40%" stop-color="#ff8eb0"/><stop offset="100%" stop-color="#c43d66"/></radialGradient>'+
-  '<radialGradient id="skvThroat" cx="50%" cy="36%" r="70%"><stop offset="0%" stop-color="#ffe6cc"/><stop offset="50%" stop-color="#ee88a4"/><stop offset="100%" stop-color="#9a284c"/></radialGradient>'+
+  '<radialGradient id="skvCav" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="#ffe4ec"/><stop offset="42%" stop-color="#ff9ab4"/><stop offset="100%" stop-color="#d24a72"/></radialGradient>'+
+  '<radialGradient id="skvThroat" cx="50%" cy="40%" r="68%"><stop offset="0%" stop-color="#ffe6cc"/><stop offset="55%" stop-color="#ee88a4"/><stop offset="100%" stop-color="#9a284c"/></radialGradient>'+
   '<linearGradient id="skvTooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#fffaf2"/><stop offset="100%" stop-color="#e4cba6"/></linearGradient>'+
-  '<linearGradient id="skvGum" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffc2d4"/><stop offset="100%" stop-color="#ee7094"/></linearGradient>'+
+  '<linearGradient id="skvGum" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd0dc"/><stop offset="100%" stop-color="#f27898"/></linearGradient>'+
+  '<linearGradient id="skvLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8fdfff"/><stop offset="45%" stop-color="#3eaae4"/><stop offset="100%" stop-color="#1f78b8"/></linearGradient>'+
   '</defs>'+
-  '<ellipse cx="390" cy="600" rx="210" ry="22" fill="#0c4e78" opacity=".16"/>'+
-  '<path d="M210 300C120 250 40 210 48 155c28 48 78 92 150 128-70 8-120 48-108 108 48-28 92-48 140-36-8-20-22-38-20-55z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M168 268c22-16 40-8 48 10" fill="none" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>'+
-  '<path d="M395 158C470 148 548 176 598 232c48 62 62 150 46 214 16 78-62 148-176 158C318 614 232 560 198 470 168 370 230 210 395 158z" fill="url(#skvBody)" stroke="#156a9a" stroke-width="6"/>'+
-  '<ellipse cx="310" cy="230" rx="110" ry="58" fill="#fff" opacity=".12"/>'+
-  '<ellipse cx="258" cy="198" rx="62" ry="30" fill="#fff" opacity=".32"/>'+
-  '<ellipse cx="236" cy="184" rx="26" ry="13" fill="#fff" opacity=".9"/>'+
-  '<path d="M250 470c40 78 250 86 300 8-50 70-250 72-300-8z" fill="url(#skvBelly)"/>'+
+  '<ellipse cx="360" cy="598" rx="200" ry="20" fill="#0c4e78" opacity=".16"/>'+
+  '<path d="M200 292C110 246 36 210 46 156c30 50 82 96 150 126-64 6-112 46-100 102 46-26 88-46 132-34-6-18-18-36-28-54z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M360 150C470 140 560 196 588 280c28 86 10 180-48 240-52 54-168 70-250 28-78-40-112-140-92-230C216 196 268 146 360 150z" fill="url(#skvBody)" stroke="#156a9a" stroke-width="6"/>'+
+  '<ellipse cx="300" cy="210" rx="90" ry="46" fill="#fff" opacity=".14"/>'+
+  '<ellipse cx="248" cy="178" rx="46" ry="22" fill="#fff" opacity=".38"/>'+
+  '<ellipse cx="230" cy="166" rx="20" ry="10" fill="#fff" opacity=".88"/>'+
+  '<path d="M230 500c36 62 224 68 270 6-46 48-220 50-270-6z" fill="url(#skvBelly)"/>'+
   spotsSVG()+
-  '<path d="M230 400C130 430 78 510 118 552c62-8 120-70 156-128-22-12-46-22-44-24z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M200 468c-36 22-40 58-8 78" fill="none" stroke="#fff" stroke-width="7" opacity=".4" stroke-linecap="round"/>'+
-  '<path d="M545 392C640 418 688 498 650 542c-62-6-118-68-150-124 24-12 48-22 45-26z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M590 468c36 20 42 56 10 76" fill="none" stroke="#fff" stroke-width="7" opacity=".4" stroke-linecap="round"/>'+
-  '<path d="M430 168C418 78 478 28 548 72c8 58-8 112-48 154-16-16-42-38-70-58z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M468 78c16-18 46-12 58 12" fill="none" stroke="#fff" stroke-width="7" opacity=".5" stroke-linecap="round"/>'+
-  '<path d="M188 318c-8 26 0 46 18 54M210 308c-10 28-2 50 16 60M575 312c8 26 0 46-16 54M552 304c10 28 4 50-14 60" fill="none" stroke="#145a86" stroke-width="3.2" opacity=".25" stroke-linecap="round"/>'+
-  '<g class="sk-lip sk-lip-u"><path d="M248 348c48-40 236-40 284 2-16 26-70 22-142 22s-126 4-142-24z" fill="url(#skvGum)"/></g>'+
-  '<path d="M262 358c46-28 210-28 256 2 22 48 14 128-128 156-140-26-150-108-128-158z" fill="url(#skvCav)"/>'+
-  '<ellipse cx="390" cy="452" rx="86" ry="52" fill="url(#skvThroat)"/>'+
-  '<path d="M324 478c22 32 112 32 136 0-32 18-104 18-136 0z" fill="#ffb090"/>'+
-  '<path d="M318 462c28 20 120 20 148 0" fill="none" stroke="#ffe0d0" stroke-width="4" opacity=".75" stroke-linecap="round"/>'+
-  '<g class="sk-lip sk-lip-l"><path d="M246 486c36 52 252 56 286 4-40 32-246 36-286-4z" fill="url(#skvGum)"/></g>'+
-  '<ellipse cx="338" cy="328" rx="9" ry="5.5" fill="#145a86" opacity=".35"/>'+
-  '<ellipse cx="442" cy="328" rx="9" ry="5.5" fill="#145a86" opacity=".35"/>'+
+  '<path d="M214 400C120 428 72 508 112 548c58-6 112-64 146-118-20-10-40-20-44-30z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M186 470c-30 18-34 50-6 68" fill="none" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>'+
+  '<path d="M508 396C600 422 648 500 610 542c-58-6-112-64-142-116 22-10 42-20 40-30z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M560 468c32 16 36 48 8 66" fill="none" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>'+
+  '<path d="M492 148C510 62 568 28 612 72c4 52-28 108-78 138-12-22-28-42-42-58z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M530 70c16-14 42-6 50 14" fill="none" stroke="#fff" stroke-width="6" opacity=".5" stroke-linecap="round"/>'+
+  '<path d="M176 330c-6 22 2 40 16 48M198 322c-8 24 0 44 14 52M546 326c6 22-2 40-16 48M524 318c8 24 0 44-14 52" fill="none" stroke="#145a86" stroke-width="3" opacity=".22" stroke-linecap="round"/>'+
+  /* one snout opening: pink recess, then a body-colored lip ring with a hole */
+  '<ellipse cx="360" cy="418" rx="142" ry="80" fill="url(#skvCav)"/>'+
+  '<ellipse cx="360" cy="428" rx="72" ry="38" fill="url(#skvThroat)"/>'+
+  '<path d="M304 448c18 26 94 26 114 0-26 14-88 14-114 0z" fill="#ffb090"/>'+
+  '<g class="sk-lip sk-lip-u"><path fill="url(#skvBody)" d="M192 418 A168 98 0 0 0 528 418 L470 418 A110 54 0 0 1 250 418 Z"/></g>'+
+  '<g class="sk-lip sk-lip-l"><path fill="url(#skvBody)" d="M192 418 A168 98 0 0 1 528 418 L470 418 A110 54 0 0 0 250 418 Z"/></g>'+
+  '<path d="M258 372c32-16 172-16 204 2-22 12-182 12-204-2z" fill="url(#skvGum)"/>'+
+  '<path d="M256 466c34 14 174 14 208-2-24 12-184 14-208 2z" fill="url(#skvGum)"/>'+
+  '<ellipse cx="322" cy="300" rx="7" ry="4.5" fill="#145a86" opacity=".45"/>'+
+  '<ellipse cx="398" cy="300" rx="7" ry="4.5" fill="#145a86" opacity=".45"/>'+
   '<g class="sk-happy">'+
-   eyeSVG(308,262,-2,true)+eyeSVG(478,262,2,true)+
-   '<path d="M236 252 C286 214 332 168 372 176" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
-   '<path d="M550 252 C500 214 454 168 414 176" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
-   '<ellipse cx="214" cy="318" rx="22" ry="13" fill="#ff9ec4" opacity=".5"/>'+
-   '<ellipse cx="572" cy="318" rx="22" ry="13" fill="#ff9ec4" opacity=".5"/>'+
+   eyeSVG(292,228,-1,true)+eyeSVG(428,228,1,true)+
+   '<path d="M252 196 Q292 162 336 178" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
+   '<path d="M468 196 Q428 162 384 178" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
+   '<ellipse cx="214" cy="268" rx="16" ry="10" fill="#ff9ec4" opacity=".45"/>'+
+   '<ellipse cx="506" cy="268" rx="16" ry="10" fill="#ff9ec4" opacity=".45"/>'+
   '</g>'+
   '<g class="sk-mad" opacity="0" visibility="hidden">'+
-   eyeSVG(308,270,8,false)+eyeSVG(478,270,-8,false)+
-   '<path d="M220 188 L378 246" fill="none" stroke="#16324a" stroke-width="13" stroke-linecap="round"/>'+
-   '<path d="M566 188 L408 246" fill="none" stroke="#16324a" stroke-width="13" stroke-linecap="round"/>'+
-   '<path d="M228 196 L370 248" fill="none" stroke="#e05848" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>'+
-   '<path d="M558 196 L416 248" fill="none" stroke="#e05848" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>'+
-   '<ellipse cx="206" cy="330" rx="24" ry="14" fill="#ff6b8a" opacity=".7"/>'+
-   '<ellipse cx="580" cy="330" rx="24" ry="14" fill="#ff6b8a" opacity=".7"/>'+
+   eyeSVG(292,232,5,false)+eyeSVG(428,232,-5,false)+
+   '<path d="M248 168 Q300 188 340 208" fill="none" stroke="#16324a" stroke-width="11" stroke-linecap="round"/>'+
+   '<path d="M472 168 Q420 188 380 208" fill="none" stroke="#16324a" stroke-width="11" stroke-linecap="round"/>'+
+   '<ellipse cx="208" cy="274" rx="18" ry="11" fill="#ff6b8a" opacity=".65"/>'+
+   '<ellipse cx="512" cy="274" rx="18" ry="11" fill="#ff6b8a" opacity=".65"/>'+
   '</g>'+
   '</svg>';
 }
