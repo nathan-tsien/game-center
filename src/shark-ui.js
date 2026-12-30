@@ -1,18 +1,11 @@
-/* ======================= 鲨鱼牙齿 UI · original candy-toy shark ======================= */
+/* ======================= 鲨鱼牙齿 UI · 3D shark ======================= */
 var SHK=(function(){
 'use strict';
 var E=window.SHKE,Store=GC.Store,Sound=GC.Sound,UI=GC.UI,Select=GC.Select;
 var TKN=E.TKN,TKC=E.TKC;
-/* tooth centers inside .sk-mouth (%). 7 upper + 6 lower. Trick tooth is never marked.
-   Box is the gum line of the snout (see .sk-mouth). Roots tuck into the lips. */
-var TEETH=[
- {x:13,y:20,r:-7,row:'u'},{x:26,y:14,r:-4,row:'u'},{x:39,y:10,r:-2,row:'u'},
- {x:50,y:8,r:0,row:'u'},
- {x:61,y:10,r:2,row:'u'},{x:74,y:14,r:4,row:'u'},{x:87,y:20,r:7,row:'u'},
- {x:16,y:82,r:6,row:'l'},{x:31,y:88,r:3,row:'l'},{x:45,y:92,r:1,row:'l'},
- {x:58,y:92,r:-1,row:'l'},{x:72,y:88,r:-3,row:'l'},{x:85,y:82,r:-6,row:'l'}
-];
 var root,S,busy=false,selv=null,timers=[],ro=null,homeFn=null,fxLayer=null;
+var reactPid=null,reactLine='',reactKind='';
+var SAFE_SAY=['呼～安全！','好险！','没咬到！'];
 function $q(s){return root.querySelector(s)}
 function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
 function esc(s){return UI.esc(s)}
@@ -56,97 +49,6 @@ function starSVG(){
  return '<svg class="sk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.5 6.4 6.8.6-5.2 4.4 1.6 6.6L12 16.8 6.3 20.4l1.6-6.6L2.7 9.4l6.8-.6z" fill="currentColor" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 }
 
-function toothSVG(){
- return '<svg class="sk-tsvg" viewBox="0 0 64 88" aria-hidden="true">'+
-  '<path d="M8 20C6 2 58 0 56 18c4 18 2 34-4 50-8 18-28 20-36 2C10 52 6 34 8 20z" fill="url(#skvTooth)"/>'+
-  '<path d="M16 16c8-10 26-10 34 2" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>'+
-  '<ellipse cx="22" cy="28" rx="8" ry="12" fill="#fff" opacity=".72"/>'+
-  '<ellipse class="sk-hot" cx="32" cy="42" rx="18" ry="24" fill="#ffe56a"/>'+
-  '<path d="M18 58c8 12 20 12 30 0" fill="none" stroke="#e7d2ae" stroke-width="2.4" opacity=".75" stroke-linecap="round"/>'+
-  '</svg>';
-}
-function spotsSVG(){
- /* cookie spots on forehead, cheeks and back — kept off the eyes and the open snout */
- var pts=[
-  [360,148,10],[324,162,6],[412,158,7],[468,176,6],[250,186,5],
-  [186,270,8],[548,258,7],[164,348,7],[578,338,7],[148,410,5],
-  [598,400,6],[206,214,5],[520,198,5],[196,470,5],[534,472,5],
-  [340,126,5],[430,130,5],[600,286,5]
- ];
- return pts.map(function(p){
-  return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="#f7fdff" opacity=".94"/>';
- }).join('');
-}
-function eyeSVG(cx,cy,shift,lid){
- var ix=cx+shift,iy=cy+3;
- return '<g class="sk-eye">'+
-  '<ellipse cx="'+(cx+3)+'" cy="'+(cy+8)+'" rx="50" ry="54" fill="#0b3e62" opacity=".16"/>'+
-  '<ellipse cx="'+cx+'" cy="'+cy+'" rx="44" ry="48" fill="url(#skvEye)" stroke="#1a3048" stroke-width="4.5"/>'+
-  '<ellipse cx="'+ix+'" cy="'+iy+'" rx="24" ry="26" fill="url(#skvIris)"/>'+
-  '<circle cx="'+ix+'" cy="'+(iy+2)+'" r="11" fill="#140e0a"/>'+
-  '<ellipse cx="'+(ix-10)+'" cy="'+(iy-12)+'" rx="7.5" ry="9" fill="#fff"/>'+
-  '<circle cx="'+(ix+8)+'" cy="'+(iy+11)+'" r="3" fill="#fff" opacity=".9"/>'+
-  '<path d="M'+(cx-28)+' '+(cy-14)+' Q'+cx+' '+(cy-30)+' '+(cx+30)+' '+(cy-12)+'" fill="none" stroke="#fff" stroke-width="3.5" opacity=".7" stroke-linecap="round"/>'+
-  (lid?'<ellipse class="sk-lid" cx="'+cx+'" cy="'+cy+'" rx="46" ry="50" fill="#4eb6e4"/>':'')+
-  '</g>';
-}
-function sharkSVG(){
-  /* Snout is one piece: blue lips share the body fill (userSpaceOnUse), pink is only the recess.
-    Teeth overlay (.sk-mouth) is 33.3% / 53.1% / 33.3% / 24.4% of viewBox 720×640. */
- return '<svg class="sk-body" viewBox="0 0 720 640" aria-hidden="true">'+
-  '<defs>'+
-  '<radialGradient id="skvBody" gradientUnits="userSpaceOnUse" cx="280" cy="200" r="340"><stop offset="0%" stop-color="#f4fdff"/><stop offset="14%" stop-color="#b9f0ff"/><stop offset="38%" stop-color="#5ec8f2"/><stop offset="68%" stop-color="#2f96d4"/><stop offset="100%" stop-color="#14598f"/></radialGradient>'+
-  '<radialGradient id="skvFin" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#d8f6ff"/><stop offset="42%" stop-color="#4eb4e6"/><stop offset="100%" stop-color="#17608f"/></radialGradient>'+
-  '<linearGradient id="skvBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#ffe4c2"/></linearGradient>'+
-  '<radialGradient id="skvEye" cx="36%" cy="30%" r="72%"><stop offset="0%" stop-color="#fff"/><stop offset="62%" stop-color="#f3f9ff"/><stop offset="100%" stop-color="#c5dced"/></radialGradient>'+
-  '<radialGradient id="skvIris" cx="38%" cy="32%" r="72%"><stop offset="0%" stop-color="#fff1c2"/><stop offset="38%" stop-color="#e39a3c"/><stop offset="100%" stop-color="#5c3010"/></radialGradient>'+
-  '<radialGradient id="skvCav" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="#ffe4ec"/><stop offset="42%" stop-color="#ff9ab4"/><stop offset="100%" stop-color="#d24a72"/></radialGradient>'+
-  '<radialGradient id="skvThroat" cx="50%" cy="40%" r="68%"><stop offset="0%" stop-color="#ffe6cc"/><stop offset="55%" stop-color="#ee88a4"/><stop offset="100%" stop-color="#9a284c"/></radialGradient>'+
-  '<linearGradient id="skvTooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#fffaf2"/><stop offset="100%" stop-color="#e4cba6"/></linearGradient>'+
-  '<linearGradient id="skvGum" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd0dc"/><stop offset="100%" stop-color="#f27898"/></linearGradient>'+
-  '<linearGradient id="skvLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8fdfff"/><stop offset="45%" stop-color="#3eaae4"/><stop offset="100%" stop-color="#1f78b8"/></linearGradient>'+
-  '</defs>'+
-  '<ellipse cx="360" cy="598" rx="200" ry="20" fill="#0c4e78" opacity=".16"/>'+
-  '<path d="M200 292C110 246 36 210 46 156c30 50 82 96 150 126-64 6-112 46-100 102 46-26 88-46 132-34-6-18-18-36-28-54z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M360 150C470 140 560 196 588 280c28 86 10 180-48 240-52 54-168 70-250 28-78-40-112-140-92-230C216 196 268 146 360 150z" fill="url(#skvBody)" stroke="#156a9a" stroke-width="6"/>'+
-  '<ellipse cx="300" cy="210" rx="90" ry="46" fill="#fff" opacity=".14"/>'+
-  '<ellipse cx="248" cy="178" rx="46" ry="22" fill="#fff" opacity=".38"/>'+
-  '<ellipse cx="230" cy="166" rx="20" ry="10" fill="#fff" opacity=".88"/>'+
-  '<path d="M230 500c36 62 224 68 270 6-46 48-220 50-270-6z" fill="url(#skvBelly)"/>'+
-  spotsSVG()+
-  '<path d="M214 400C120 428 72 508 112 548c58-6 112-64 146-118-20-10-40-20-44-30z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M186 470c-30 18-34 50-6 68" fill="none" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>'+
-  '<path d="M508 396C600 422 648 500 610 542c-58-6-112-64-142-116 22-10 42-20 40-30z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M560 468c32 16 36 48 8 66" fill="none" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>'+
-  '<path d="M492 148C510 62 568 28 612 72c4 52-28 108-78 138-12-22-28-42-42-58z" fill="url(#skvFin)" stroke="#17608f" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M530 70c16-14 42-6 50 14" fill="none" stroke="#fff" stroke-width="6" opacity=".5" stroke-linecap="round"/>'+
-  '<path d="M176 330c-6 22 2 40 16 48M198 322c-8 24 0 44 14 52M546 326c6 22-2 40-16 48M524 318c8 24 0 44-14 52" fill="none" stroke="#145a86" stroke-width="3" opacity=".22" stroke-linecap="round"/>'+
-  /* one snout opening: pink recess, then a body-colored lip ring with a hole */
-  '<ellipse cx="360" cy="418" rx="142" ry="80" fill="url(#skvCav)"/>'+
-  '<ellipse cx="360" cy="428" rx="72" ry="38" fill="url(#skvThroat)"/>'+
-  '<path d="M304 448c18 26 94 26 114 0-26 14-88 14-114 0z" fill="#ffb090"/>'+
-  '<g class="sk-lip sk-lip-u"><path fill="url(#skvBody)" d="M192 418 A168 98 0 0 0 528 418 L470 418 A110 54 0 0 1 250 418 Z"/></g>'+
-  '<g class="sk-lip sk-lip-l"><path fill="url(#skvBody)" d="M192 418 A168 98 0 0 1 528 418 L470 418 A110 54 0 0 0 250 418 Z"/></g>'+
-  '<path d="M258 372c32-16 172-16 204 2-22 12-182 12-204-2z" fill="url(#skvGum)"/>'+
-  '<path d="M256 466c34 14 174 14 208-2-24 12-184 14-208 2z" fill="url(#skvGum)"/>'+
-  '<ellipse cx="322" cy="300" rx="7" ry="4.5" fill="#145a86" opacity=".45"/>'+
-  '<ellipse cx="398" cy="300" rx="7" ry="4.5" fill="#145a86" opacity=".45"/>'+
-  '<g class="sk-happy">'+
-   eyeSVG(292,228,-1,true)+eyeSVG(428,228,1,true)+
-   '<path d="M252 196 Q292 162 336 178" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
-   '<path d="M468 196 Q428 162 384 178" fill="none" stroke="#16324a" stroke-width="7" stroke-linecap="round"/>'+
-   '<ellipse cx="214" cy="268" rx="16" ry="10" fill="#ff9ec4" opacity=".45"/>'+
-   '<ellipse cx="506" cy="268" rx="16" ry="10" fill="#ff9ec4" opacity=".45"/>'+
-  '</g>'+
-  '<g class="sk-mad" opacity="0" visibility="hidden">'+
-   eyeSVG(292,232,5,false)+eyeSVG(428,232,-5,false)+
-   '<path d="M248 168 Q300 188 340 208" fill="none" stroke="#16324a" stroke-width="11" stroke-linecap="round"/>'+
-   '<path d="M472 168 Q420 188 380 208" fill="none" stroke="#16324a" stroke-width="11" stroke-linecap="round"/>'+
-   '<ellipse cx="208" cy="274" rx="18" ry="11" fill="#ff6b8a" opacity=".65"/>'+
-   '<ellipse cx="512" cy="274" rx="18" ry="11" fill="#ff6b8a" opacity=".65"/>'+
-  '</g>'+
-  '</svg>';
-}
 
 function bgHTML(){
  var h='<div class="sk-bg" aria-hidden="true">'+
@@ -163,14 +65,6 @@ function bgHTML(){
  return h+'</div>';
 }
 
-function teethHTML(){
- var h='',i,t;
- for(i=0;i<TEETH.length;i++){
-  t=TEETH[i];
-  h+='<button type="button" class="sk-tooth '+t.row+'" data-i="'+i+'" style="left:'+t.x+'%;top:'+t.y+'%;--r:'+t.r+'deg" aria-label="牙齿 '+(i+1)+'">'+toothSVG()+'</button>';
- }
- return h;
-}
 
 function ensureFx(){
  if(!fxLayer){fxLayer=$q('.sk-fx')}
@@ -211,24 +105,25 @@ function splashSVG(){
 }
 function renderAvatars(){
  var el=$q('#skAvs');if(!el||!S||!S.players)return;
- var h='',cur=S.phase==='play'?S.turn:-1,bitten=S.phase!=='play'&&S.loser!=null;
+ var h='',cur=reactPid!=null?reactPid:(S.phase==='play'?S.turn:-1),bitten=(S.phase!=='play'&&S.loser!=null)||reactKind==='bite';
  S.players.forEach(function(p){
-  var on=p.id===cur,bit=bitten&&S.loser===p.id,mood=bit?'worried':null,big=on||bit;
-  var tag=bit?'被咬到啦':'轮到 '+esc(p.name);
-  h+='<div class="sk-av'+(on?' cur':'')+(bit?' bit':'')+'" data-pid="'+p.id+'">'+
+  var on=p.id===cur,bit=bitten&&(S.loser===p.id||reactPid===p.id),react=reactPid===p.id;
+  var mood=bit?'worried':(react?'happy':null),big=on||bit;
+  var tag=bit?'被咬到啦':(react&&reactLine?esc(reactLine):'轮到 '+esc(p.name));
+  h+='<div class="sk-av'+(on?' cur':'')+(bit?' bit':'')+(react?' react':'')+'" data-pid="'+p.id+'">'+
    '<div class="sk-ring" style="--pc:'+(TKC[p.tok]||p.color)+'">'+tkAv(p.tok,big?104:62,'av',mood)+'</div>'+
    '<div class="sk-tag">'+starSVG()+'<b>'+tag+'</b></div>'+
+   (react&&reactLine?'<div class="sk-react'+(reactKind==='bite'?' bite':'')+'">'+esc(reactLine)+'</div>':'')+
    '</div>';
  });
  el.innerHTML=h;
 }
 function renderTeeth(){
  if(!root||!S||!S.teeth)return;
- Array.prototype.forEach.call(root.querySelectorAll('.sk-tooth'),function(b){
-  var i=+b.getAttribute('data-i'),t=S.teeth[i];
-  b.classList.toggle('down',!!(t&&t.down));
-  b.disabled=S.phase!=='play'||busy||(t&&t.down);
- });
+ if(window.SHKVIEW){
+  SHKVIEW.sync(S.teeth);
+  SHKVIEW.bite(S.phase==='over');
+ }
 }
 function renderTip(){
  var el=$q('#skTipText');if(!el)return;
@@ -243,16 +138,33 @@ function render(){
  renderAvatars();renderTeeth();renderTip();
 }
 
+function unlockAudio(){
+ try{if(GC.Voice&&GC.Voice.unlock)GC.Voice.unlock()}catch(e){}
+ /* A silent tick resumes the shared AudioContext inside this tap. Mute stays respected. */
+ Sound.beep(40,.01,0,'sine',.0001);
+}
 function chompSound(){
- Sound.beep(180,.12,0,'sawtooth',.22);
- Sound.beep(90,.28,.08,'square',.18);
- Sound.seq([[220,.1],[140,.16],[80,.32]]);
- Sound.vib([80,40,220,60,320]);
+ Sound.beep(160,.07,0,'square',.2);
+ Sound.beep(78,.26,.03,'sawtooth',.18);
+ Sound.beep(240,.08,.02,'triangle',.12);
+ Sound.beep(980,.1,.07,'sine',.11);
+ Sound.beep(640,.14,.14,'sine',.09);
+ Sound.beep(380,.18,.22,'triangle',.07);
+ Sound.vib([50,30,200,40,280]);
 }
 function safeSound(){
- Sound.beep(640,.07,0,'sine',.14);
- Sound.beep(820,.08,.06,'triangle',.1);
- Sound.vib(22);
+ Sound.beep(980,.04,0,'square',.09);
+ Sound.beep(520,.07,.03,'sine',.12);
+ Sound.beep(760,.08,.08,'sine',.11);
+ Sound.beep(1080,.1,.14,'triangle',.1);
+ Sound.beep(188,.14,.04,'triangle',.06);
+ Sound.beep(156,.16,.14,'sine',.05);
+ Sound.vib(18);
+}
+function cheerSound(){
+ Sound.beep(784,.07,0,'sine',.1);
+ Sound.beep(988,.08,.07,'triangle',.1);
+ Sound.beep(1318,.12,.14,'sine',.09);
 }
 
 function showFail(){
@@ -269,42 +181,60 @@ function hideFail(){var box=$q('#skFail');if(box)box.classList.remove('show')}
 
 function doPress(i){
  if(busy||!S||S.phase!=='play')return;
+ var presser=E.cur(S);
  var r=E.press(S,i);
  if(!r.ok){Sound.boop();return}
  save();
- var btn=root.querySelector('.sk-tooth[data-i="'+i+'"]');
+ unlockAudio();
  if(!r.bite){
-  if(btn){btn.classList.add('press');later(function(){btn.classList.remove('press')},180)}
+  busy=true;
+  reactPid=presser?presser.id:null;
+  reactKind='safe';
+  reactLine=SAFE_SAY[(Math.random()*SAFE_SAY.length)|0];
   safeSound();
   sparkAt(50,58,'g',6);
-  render();
-  if(r.next)UI.toast('轮到 '+r.next.name,900,'info');
+  if(window.SHKVIEW)SHKVIEW.react('safe');
+  renderTeeth();
+  renderAvatars();
+  try{if(presser)GC.Mood.play(presser.tok,'happy',$q('.sk-av.react .sk-ring'),{plate:reactLine,key:'shark-safe-'+presser.id+'-'+Date.now(),force:true,tiny:true})}catch(e){}
+  later(function(){
+   busy=false;
+   reactPid=null;reactLine='';reactKind='';
+   cheerSound();
+   render();
+   if(r.next)UI.toast('轮到 '+r.next.name,800,'info');
+  },eco()?480:820);
   return;
  }
  busy=true;
- if(btn)btn.classList.add('boom');
+ reactPid=r.loser?r.loser.id:null;
+ reactKind='bite';
+ reactLine='啊！被咬到啦！';
+ if(window.SHKVIEW){SHKVIEW.bite(true);SHKVIEW.react('bite')}
  var wrap=$q('.sk-wrap'),lay=$q('.sklay');
  if(wrap)wrap.classList.add('biting');
  if(lay)lay.classList.add('biting');
  chompSound();
  sparkAt(50,52,'w',16);sparkAt(46,48,'g',8);sparkAt(54,56,'r',8);
- try{GC.Mood.play(r.loser.tok,'worried', $q('.sk-av.cur .sk-ring'), {plate:'啊!',key:'shark-bite',force:true,tiny:true})}catch(e){}
- UI.toast('啊！被咬到啦！',1600,'warn');
  renderAvatars();renderTeeth();
+ try{GC.Mood.play(r.loser.tok,'worried', $q('.sk-av.react .sk-ring')||$q('.sk-av.bit .sk-ring'), {plate:'啊！被咬到啦！',key:'shark-bite',force:true,tiny:true})}catch(e){}
+ UI.toast('啊！被咬到啦！',900,'warn');
  later(function(){
   busy=false;
+  reactPid=null;reactLine='';reactKind='';
   if(wrap)wrap.classList.remove('biting');
   if(lay)lay.classList.remove('biting');
   render();showFail();
- },1100);
+ },1500);
 }
 
 function rematch(){
  if(!S||!S.players||!S.players.length)return;
  hideFail();
+ reactPid=null;reactLine='';reactKind='';busy=false;
  E.resetRound(S);save();
  var wrap=$q('.sk-wrap');if(wrap)wrap.classList.remove('biting');
- Array.prototype.forEach.call(root.querySelectorAll('.sk-tooth'),function(b){b.classList.remove('boom','press')});
+ if(window.SHKVIEW)SHKVIEW.reset();
  Sound.hi();
  render();
  var p=E.cur(S);
@@ -341,28 +271,13 @@ function startNew(){
   if(!ok)return;S=E.newState();save();startSelect();
  });
 }
-function bindTeeth(){
- Array.prototype.forEach.call(root.querySelectorAll('.sk-tooth'),function(b){
-  function clearPress(){b.classList.remove('press')}
-  b.addEventListener('pointerdown',function(){if(!b.disabled)b.classList.add('press')});
-  b.addEventListener('pointerup',clearPress);
-  b.addEventListener('pointercancel',clearPress);
-  b.addEventListener('pointerleave',clearPress);
-  b.addEventListener('click',function(e){
-   e.preventDefault();e.stopPropagation();
-   clearPress();
-   doPress(+b.getAttribute('data-i'));
-  });
- });
-}
 function buildScene(){
  var r=root;
  r.innerHTML=
   '<div class="sklay">'+bgHTML()+
    '<div class="sk-avs" id="skAvs"></div>'+
    '<div class="sk-hero">'+
-    '<div class="sk-wrap" id="skWrap">'+sharkSVG()+
-     '<div class="sk-mouth">'+teethHTML()+'</div>'+
+    '<div class="sk-wrap" id="skWrap">'+
      splashSVG()+
      '<div class="sk-fx" aria-hidden="true"></div>'+
      '<div class="sk-say"><b>啊！</b><b>被咬到啦！</b></div>'+
@@ -382,7 +297,12 @@ function buildScene(){
    '</div>'+
   '</div>';
  fxLayer=$q('.sk-fx');
- bindTeeth();
+ var wrap=$q('#skWrap');
+ if(wrap)wrap.addEventListener('pointerdown', unlockAudio, {passive:true});
+ if(window.SHKVIEW)SHKVIEW.mount($q('#skWrap'), function(i){
+  if(!window.SHKVIEW||!SHKVIEW.ready())return;
+  doPress(i);
+ });
  var ag=$q('#skAgain'),hm=$q('#skHome');
  if(ag)ag.onclick=function(){Sound.pop();rematch()};
  if(hm)hm.onclick=goHome;
@@ -418,6 +338,7 @@ return{
   if(ro)ro.disconnect();ro=null;
   if(S)save();
   if(selv){try{selv.remove()}catch(e){}}selv=null;
+  if(window.SHKVIEW)SHKVIEW.dispose();
   document.documentElement.classList.remove('sk-land');
   hideFail();fxLayer=null;root=null;busy=false;
  },

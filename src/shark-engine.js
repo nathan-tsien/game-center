@@ -3,7 +3,7 @@
 'use strict';
 var TKN=['小狗','小狮子','不不奥特曼','哎呀公主','温柔喷火龙','猪肉战神'];
 var TKC=['#2f80ed','#f2b705','#e53935','#ff4fa3','#1fae5b','#8e44ec'];
-/* 13 teeth like the classic toy: 7 upper + 6 lower, laid out by the UI */
+/* 13 teeth on the approved shark: 6 upper + 7 lower */
 var N=13;
 function rnd(n){
  try{if(root.GC&&root.GC.Dice&&root.GC.Dice.int)return root.GC.Dice.int(n)}catch(e){}

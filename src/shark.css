@@ -42,7 +42,7 @@
  align-items:center;gap:8px;padding:12px 8px 14px;width:148px;
  background:linear-gradient(180deg,#ffffffd0 0%,#f4e6ffee 42%,#ffe4f6e6 100%);
  border:4px solid #fff;border-radius:46px;box-shadow:0 10px 0 rgba(80,40,120,.12),0 16px 24px rgba(40,60,120,.14);
- overflow-y:auto;-webkit-overflow-scrolling:touch}
+ overflow:visible}
 .sk-av{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
 .sk-av .sk-ring{width:64px;height:64px;border-radius:50%;padding:3px;
  background:linear-gradient(180deg,#fff,#e7f6ff);box-shadow:0 4px 0 rgba(60,30,90,.12),inset 0 0 0 2px #fff;
@@ -67,13 +67,23 @@
 .sk-av.bit .sk-tag{background:linear-gradient(180deg,#fff,#ffb3c8);color:#c42858;box-shadow:0 3px 0 #e07090}
 .sk-tag b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:112px}
 .sk-av:not(.cur):not(.bit){opacity:.92}
+.sk-av{position:relative}
+.sk-av.react .sk-ring{animation:skreact .62s cubic-bezier(.2,.8,.2,1)}
+@keyframes skreact{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-8px) scale(1.1)}70%{transform:translateY(2px) scale(.98)}100%{transform:none}}
+.gq-eco .sk-av.react .sk-ring{animation:none}
+.sk-react{position:absolute;left:112px;top:8px;z-index:9;white-space:nowrap;
+ background:linear-gradient(180deg,#fff,#e9ffe8);color:#1d8a45;border:3px solid #fff;border-radius:16px;
+ padding:6px 10px;font-size:15px;font-weight:900;box-shadow:0 4px 0 #9fd4ae,0 8px 14px rgba(40,80,60,.16);
+ animation:skpop .28s ease both;pointer-events:none}
+.sk-react.bite{background:linear-gradient(180deg,#fff,#ffe4ec);color:#c42858;box-shadow:0 4px 0 #e7a0b4,0 8px 14px rgba(80,40,60,.16)}
+@keyframes skpop{from{transform:translateX(-8px) scale(.86);opacity:0}to{transform:none;opacity:1}}
+.gq-eco .sk-react{animation:none}
 .sk-star{flex:none;width:16px;height:16px;color:#ffd23f;filter:drop-shadow(0 1px 0 #c48a00)}
 
 /* center shark */
 .sk-hero{position:absolute;inset:0 0 72px 0;z-index:3;display:flex;align-items:center;justify-content:center;
  padding:4px 4px 4px 150px;pointer-events:none}
-.sk-wrap{position:relative;width:min(98vh,76vw,960px);aspect-ratio:720/640;flex:none;pointer-events:auto;
- filter:drop-shadow(0 22px 10px rgba(20,70,120,.22));
+.sk-wrap{position:relative;width:min(98vh,78vw,980px);aspect-ratio:720/640;flex:none;pointer-events:auto;
  animation:skbob 3.4s ease-in-out infinite}
 @keyframes skbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .gq-eco .sk-wrap{animation:none}
@@ -86,6 +96,9 @@
  72%{transform:translate(6px,-2px) rotate(2deg)}
  100%{transform:none}
 }
+.sk-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
+.sk-wrap.sk-fail3d::after{content:'鲨鱼模型没有加载出来';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ color:#245;font-weight:800;font-size:22px;z-index:2}
 .sk-body{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
 .sk-body .sk-happy{opacity:1;visibility:visible}
 .sk-body .sk-mad{opacity:0;visibility:hidden}
@@ -152,7 +165,7 @@
 .sksp.r{background:#ff8a6a;box-shadow:0 0 10px #ffb090}
 @keyframes sksp{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 .gq-eco .sk-fx{display:none}
-.sk-splash{position:absolute;left:24%;top:46%;width:52%;height:36%;z-index:6;pointer-events:none;opacity:0}
+.sk-splash{position:absolute;left:18%;top:34%;width:64%;height:34%;z-index:6;pointer-events:none;opacity:0}
 .sk-splash svg{width:100%;height:100%;overflow:visible}
 .sk-mglow{position:absolute;left:28%;top:42%;width:44%;height:28%;border-radius:50%;
  background:radial-gradient(circle,#fff 0%,#ffe14acc 28%,transparent 70%);opacity:0}
@@ -162,7 +175,7 @@
 @keyframes skglowp{0%{opacity:0}40%{opacity:1}100%{opacity:.7}}
 .gq-eco .sk-splash{opacity:0}
 .sk-wrap.biting .sk-splash{opacity:1}
-.sk-say{position:absolute;right:-16%;top:2%;z-index:8;pointer-events:none;
+.sk-say{position:absolute;right:1%;top:6%;z-index:8;pointer-events:none;
  display:flex;flex-direction:column;align-items:center;gap:0;
  min-width:168px;padding:16px 22px 18px;
  background:#fff;color:#ff4f8a;border-radius:42% 48% 40% 46%;
@@ -261,7 +274,7 @@ body[data-route=shark] .navfold{
  .sk-tip{white-space:normal;max-width:92vw;border-radius:24px}
 }
 @media (prefers-reduced-motion:reduce){
- .sk-wrap,.sk-av.cur .sk-ring,.sk-bub,.sk-weed,.sk-spark,.sklay::before,.sk-lid,.sk-wrap.biting,.sk-wrap.biting .sk-mouth,.sk-say,.sksp,.sk-tooth.boom{animation:none!important}
+ .sk-wrap,.sk-av.cur .sk-ring,.sk-av.react .sk-ring,.sk-react,.sk-bub,.sk-weed,.sk-spark,.sklay::before,.sk-lid,.sk-wrap.biting,.sk-wrap.biting .sk-mouth,.sk-say,.sksp,.sk-tooth.boom{animation:none!important}
  .sk-wrap.biting .sk-mouth{transform:scaleY(.45)}
  .sklay.biting .sk-say,.sk-wrap.biting .sk-say{opacity:1;transform:none}
 }
